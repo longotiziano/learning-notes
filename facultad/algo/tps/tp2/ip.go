@@ -7,16 +7,15 @@ En este módulo desarrollo el tipo de dato de ip y demás funciones auxiliares
 import (
 	"strconv"
 	"strings"
-	TDALis "tdas/lista"
+	TDADic "tdas/diccionario"
 	"time"
 )
 
 const RANGO_IP = 256
 
 type ipRequest struct {
-	fecha  time.Time
-	metodo string
-	sitio  string
+	fecha time.Time
+	sitio string
 }
 
 type ip struct {
@@ -24,18 +23,32 @@ type ip struct {
 	parteB   int
 	parteC   int
 	parteD   int
-	requests TDALis.Lista[ipRequest]
+	requests []ipRequest
 }
 
 // Agrega una request y su información para una IP
-func (ip *ip) AgregarRequest(fecha time.Time, metodo string, sitio string) {
-	info := ipRequest{fecha, metodo, sitio}
-	ip.requests.InsertarUltimo(info)
+func (i *ip) agregarRequest(fecha time.Time, sitio string) {
+	info := ipRequest{fecha, sitio}
+	i.requests = append(i.requests, info)
+}
+
+// elimina las requests de una ip
+func (i *ip) limpiarRequests() {
+	i.requests = nil
 }
 
 // devuelve la ip en formato string
-func (ip *ip) VerIp() string {
-	return strconv.Itoa(ip.parteA) + "." + strconv.Itoa(ip.parteB) + "." + strconv.Itoa(ip.parteC) + "." + strconv.Itoa(ip.parteD)
+func (i *ip) verIp() string {
+	return strconv.Itoa(i.parteA) + "." + strconv.Itoa(i.parteB) + "." + strconv.Itoa(i.parteC) + "." + strconv.Itoa(i.parteD)
+}
+
+// dado un diccionario con punteros a ips, se limpian las requests de cada una de ellas
+// complejidad: O(n), con n cantidad de elementos de requests en el diccionario.
+func limpiarRequests(ips TDADic.Diccionario[string, *ip]) {
+	for iter := ips.Iterador(); iter.HayAlgoMas(); iter.Avanzar() {
+		_, ipAct := iter.VerActual()
+		ipAct.limpiarRequests()
+	}
 }
 
 /*
@@ -54,23 +67,51 @@ func cmpIps(ip1, ip2 *ip) int {
 	return ip1.parteD - ip2.parteD
 }
 
-// Devuelve un puntero a una IP
-func CrearIp(ipStr string) *ip {
-	requests := TDALis.CrearListaEnlazada[ipRequest]()
-	numsIpStr := strings.Split(ipStr, ".")
+// valida que haya 4 strings distintas en el array.
+func validarTamIp(ipStrArr []string) bool {
+	return len(ipStrArr) == 4
+}
+
+// valida que la IP se encuentre en rango de 0 a 255
+func validarRango(nIp int) bool {
+	return nIp >= 0 && nIp < RANGO_IP
+}
+
+// intenta convertir los 4 strings del ip a int positivo hasta el valor límite. Devuelve true en caso de éxito.
+func convertirStrInt(ipStrArr []string) ([]int, bool) {
 	numsIp := make([]int, 4)
-	for i, numIp := range numsIpStr {
+	for i, numIp := range ipStrArr {
 		n, err := strconv.Atoi(numIp)
 		if err != nil {
-			panic(err)
+			return nil, false
 		}
 		numsIp[i] = n
 	}
-	return &ip{numsIp[0], numsIp[1], numsIp[2], numsIp[3], requests}
+	return numsIp, true
+}
+
+// valida el formato de la string recibida y devuelve un puntero a una IP en caso de éxito.
+func crearIp(ipStr string) (*ip, bool) {
+	requests := make([]ipRequest, 0)
+	numsIpStr := strings.Split(ipStr, ".")
+	tamOk := validarTamIp(numsIpStr)
+	if !tamOk {
+		return nil, false
+	}
+	numsIp, intOk := convertirStrInt(numsIpStr)
+	if !intOk {
+		return nil, false
+	}
+	for _, n := range numsIp {
+		if !validarRango(n) {
+			return nil, false
+		}
+	}
+	return &ip{numsIp[0], numsIp[1], numsIp[2], numsIp[3], requests}, true
 }
 
 // uso radix sort con counting sort como auxiliar, lo que me da una complejidad de O(4(v + k)) = O(v) con v la cantidad de ips y k = 256
-func OrdenarIps(ips []*ip) []*ip {
+func ordenarIps(ips []*ip) []*ip {
 	ipsOrdenadas := countingSortIps(ips, func(ip *ip) int { return ip.parteD })
 	ipsOrdenadas = countingSortIps(ipsOrdenadas, func(ip *ip) int { return ip.parteC })
 	ipsOrdenadas = countingSortIps(ipsOrdenadas, func(ip *ip) int { return ip.parteB })

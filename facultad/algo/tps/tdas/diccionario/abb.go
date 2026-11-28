@@ -1,6 +1,9 @@
 package diccionario
 
-import TDAPila "tdas/pila"
+import (
+	TDACola "tdas/cola"
+	TDAPila "tdas/pila"
+)
 
 const _ERROR_CLAVE_INEXISTENTE = "La clave no pertenece al diccionario"
 const _ERROR_ITERADOR_TERMINO = "El iterador termino de iterar"
@@ -209,4 +212,116 @@ func (iter *iteradorAbb[K, V]) Avanzar() {
 	}
 	desapilado := iter.pila.Desapilar()
 	iter.apilarIzquierdos(desapilado.derecho)
+}
+
+// la idea es intentar es que donde se tenga que insertar la raiz de b, entonces ahí hay una propiedad de abb:
+// si estoy en a y voy al hijo derecho b, entonces sabemos que en b hay una cota minima a
+// si de b voy al hijo izquierdo c, entonecs sabemos que hay una cota maxima b
+// esto es: c pertenece al rango de (a, b)
+// entonces, si agarramos el minimo y el maximo de b, tienen que estar contenidos en el rango (a, b) previamente dicho
+func (a *abb[K, V]) Injertar(b *abb[K, V]) bool {
+	if b == nil || b.raiz == nil {
+		return true
+	}
+	bMax := b.raiz.buscarMax().clave
+	bMin := b.raiz.buscarMin().clave                         // log m
+	cotaInf, cotaSup, nodo := a.encontrarCotas(b.raiz.clave) // log n
+	if (cotaInf != nil && a.cmp(*cotaInf, bMin) > 0) || (cotaSup != nil && a.cmp(bMax, *cotaSup) > 0) {
+		return false
+	}
+	(*nodo) = b.raiz
+	a.cantidad += b.cantidad
+	b.raiz = nil
+	b.cantidad = 0
+	return true
+}
+
+// dada una clave, devuelve la cota inferior y superior de su ubicación
+func (a *abb[K, V]) encontrarCotas(clave K) (*K, *K, **nodoAbb[K, V]) {
+	actual := &a.raiz
+	var cotaInf, cotaSup *K
+	for *actual != nil {
+		if a.cmp((*actual).clave, clave) < 0 {
+			cotaInf = &(*actual).clave
+			actual = &(*actual).derecho
+		} else {
+			cotaSup = &(*actual).clave
+			actual = &(*actual).izquierdo
+		}
+	}
+	return cotaInf, cotaSup, actual
+}
+
+func (a *nodoAbb[K, V]) buscarMax() *nodoAbb[K, V] {
+	if a.derecho == nil {
+		return a
+	}
+	return a.derecho.buscarMax()
+}
+
+func (a *nodoAbb[K, V]) buscarMin() *nodoAbb[K, V] {
+	if a.izquierdo == nil {
+		return a
+	}
+	return a.izquierdo.buscarMin()
+}
+
+func (a *abb[K, V]) IterarNivelesInverso(visitar func(K, V) bool) {
+	if a.raiz == nil {
+		return
+	}
+	cola := TDACola.CrearColaEnlazada[*nodoAbb[K, V]]()
+	pila := TDAPila.CrearPilaDinamica[*nodoAbb[K, V]]()
+	cola.Encolar(a.raiz)
+	for !cola.EstaVacia() {
+		nodo := cola.Desencolar()
+		pila.Apilar(nodo)
+		if nodo.izquierdo != nil {
+			cola.Encolar(nodo.izquierdo)
+		}
+		if nodo.derecho != nil {
+			cola.Encolar(nodo.derecho)
+		}
+	}
+	for !pila.EstaVacia() {
+		nodo := pila.Desapilar()
+		if !visitar(nodo.clave, nodo.dato) {
+			return
+		}
+	}
+}
+
+type helperBin struct {
+	inicio int
+	final  int
+}
+
+// mi idea es recorrer el arreglo con una búsqueda binaria, e ir seleccionando cada "medio" como un nodo, y la parte
+// izquierda de ese nodo corresponde a la parte izquierda del medio en el arreglo. Lo mismo con la parte derecha.
+// esto asegura que el arreglo esté balanceado, ya que siempre estoy dejando cantidades casi iguales en la izquierda
+// y la derecha de cada nodo
+func modArregloABB(arr []int) []int {
+	if len(arr) == 0 {
+		return []int{}
+	}
+
+	arrABB := make([]int, len(arr))
+	pos := 0
+	cola := TDACola.CrearColaEnlazada[helperBin]()
+	cola.Encolar(helperBin{0, len(arr) - 1})
+
+	for !cola.EstaVacia() {
+		auxIndex := cola.Desencolar()
+		i := auxIndex.inicio
+		f := auxIndex.final
+		if i > f {
+			continue
+		}
+		medio := i + (f-i)/2
+		arrABB[pos] = arr[medio]
+		pos++
+		cola.Encolar(helperBin{i, medio - 1})
+		cola.Encolar(helperBin{medio + 1, f})
+	}
+	return arrABB
 }

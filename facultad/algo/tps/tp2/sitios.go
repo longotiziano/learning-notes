@@ -19,7 +19,7 @@ func cmpSitios(sitio1, sitio2 sitio) int {
 	return sitio1.visitas - sitio2.visitas
 }
 
-func CrearSitio(nombre string, visitas int) sitio {
+func crearSitio(nombre string, visitas int) sitio {
 	return sitio{nombre, visitas}
 }
 
@@ -27,9 +27,17 @@ func crearHeapSitios(sitios TDADic.Diccionario[string, int]) TDAHeap.ColaPriorid
 	arrSitios := make([]sitio, 0)
 	for iter := sitios.Iterador(); iter.HayAlgoMas(); iter.Avanzar() {
 		sitio, visitas := iter.VerActual()
-		if visitas > 0 {
-			arrSitios = append(arrSitios, CrearSitio(sitio, visitas))
-		}
+		arrSitios = append(arrSitios, crearSitio(sitio, visitas))
 	}
 	return TDAHeap.CrearHeapArr(arrSitios, cmpSitios)
+}
+
+// Agrega un sitio al diccionario de sitios, incrementando su contador de solicitudes si ya existía, o agregándolo con contador 1 si no existía.
+func agregarSitio(sitio string, sitios TDADic.Diccionario[string, int]) {
+	if sitios.Pertenece(sitio) {
+		cant := sitios.Obtener(sitio)
+		sitios.Guardar(sitio, cant+1)
+	} else {
+		sitios.Guardar(sitio, 1)
+	}
 }
