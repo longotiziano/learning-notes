@@ -1,0 +1,51 @@
+RAM de 1 MByte con los circuitos integrados: 
+un circuito integrado de 256 Kbytes, 
+dos de 128 Kbytes
+uno de 512Kbytes
+
+
+1) Ver cuántas líneas del bus de direcciones entran a cada 
+integrado y a todo el sistema. 
+1 MByte 
+    1KByte = 2^10 Bytes = 1024 Bytes
+    1KByte  . 1KByte = 2^10Bytes . 2^10Bytes = 2^20 Bytes = 1MByte de A0 hasta A19
+    1KByte  . 1KByte . 1KByte = 2^30 Bytes = 1 GByte 
+	
+Direccionar RAM de 1 MByte => 2^20 Bytes => A0 hasta A19 
+____________________________
+|  procesador               |
+|___________________________|
+  |     | | | | ..... |    |  
+  A19  18               A1 A0 
+
+256 Kbytes = 2^8 . 2^10 = 2^18 --> A0 hasta A17  <---IC2
+256 = 2^8    
+K = 2^10  
+
+512 Kbytes = 2^9 . 2^10 = 2^19 --> A0 hasta A18 <---- IC1
+
+128 K Bytes = 2^7 . 2^10 = 2^17 ---> A0 hsta A16 <--- IC3 e IC4
+
+2) Mapa de memoria
+A19 A18 A17 A16 .........A1 A0
+0    0   0   0           0  0     Primer dirección de IC1
+0    0   0   0           0  1
+.............................
+0    1   1   1           1  1     Última dirección de IC1
+1    0   0   0           0  0     Primer dirección de IC2
+.............................
+1	 0	 1   1           1  1	  Última dirección de IC2
+1    1   0   0           0  0     Primer dirección de IC3
+1    1   0   0           0  1     Segunda dirección de IC3
+1    1   0   1           1  1	  Última dirección de IC3
+1    1   1   0           0  0     Primer dirección de IC4     
+1    1   1   1           1  1	  Última dirección de IC4
+
+3) Decodificación de chip select
+A19 A18  A17 
+0    X    X   CS1 Para habilitar IC1
+1    0    x   CS2 Para habilitar IC2
+1    1    0   CS3 Para habilitar IC3
+1    1    1   CS4 Para habilitar IC4
+
+4) 

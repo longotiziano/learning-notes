@@ -1,0 +1,28 @@
+Ej 9)
+RAM 768
+2 256 MB 2 RA1 y RA2   256 MB 2¨28 de A0 a A27
+2 128 MB 2 RA3 y RA4   128 MB 2 27 de A0 a A26
+
+ROM 256
+1 128 MB A0 a A26 RO1  128 MB 2 27 de A0 a A26
+1 64 MB A0 a A25 RO2    64 MB 2 26 de A0 a A25
+2 32 MB A0 a A24 2 RO3 y RO4 32 MB 2 25 de A0 a A24
+
+RAM y ROM 1024 MB
+A29 A28 A27 A26 A25 A24.. A0 1024 MB
+  0   0   0   0   0   0..  0 
+  0   0   1   1   1   1..  1  RA1 lo selecciona con A29 y A28 en 00
+  0   1   0   0   0   0..  0
+  0   1   1   1   1   1..  1  RA2 lo selecciona con A29 y A28 en 01
+  1   0   0   0   0   0..  0
+  1   0   0   1   1   1..  1  RA3 lo selecciona con A29,A28 y A27 en 100
+  1   0   1   0   0   0..  0
+  1   0   1   1   1   1..  1  RA4   RAM de 768 MB
+  1   1   0   0   0   0..  0
+  1   1   0   1   1   1..  1  RO1 lo selecciona con A29,A28 y A27 en 110
+  1   1   1   0   0   0..  0
+  1   1   1   0   1   1..  1  RO2 lo selecciona con A29,A28,A27 y A26 en 1110
+  1   1   1   1   0   0..  0
+  1   1   1   1   0   1..  1  RO3 lo selecciono con A29 a A25 con 11110
+  1   1   1   1   1   0..  0
+  1   1   1   1   1   1..  1  RO4  ROM de 256 MB con A29 a A25 con 11111

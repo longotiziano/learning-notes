@@ -1,0 +1,17 @@
+Primer número = 8734F1
+[200] F1
+[201] 34
+[202] 87
+
+Segundo número = 1A9955
+[203] 55
+[204] 99
+[205] 1A
+
+Resultado
+[206] = [200] + [203]        = F1 + 55     = 56 y (CF) = 1
+[207] = [201] + [204] + (CF) = 34 + 99 + 1 = CE y (CF) = 0
+[208] = [202] + [205] + (CF) = 87 + 1A + 0 = A1 y (CF) = 0
+[209] = (CF)                               = 00
+
+Se puede implementar usando ADD ADC y JC
